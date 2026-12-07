@@ -1,0 +1,49 @@
+name: apifix run on repo
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_repo:
+        description: "Repo to fix, as owner/name (use your own fork)"
+        required: true
+        type: string
+      scan_only:
+        description: "Only scan, do not fix or open a PR"
+        required: true
+        type: boolean
+        default: true
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install
+        run: pip install -r requirements.txt
+
+      - name: Clone target repo
+        env:
+          TARGET: ${{ inputs.target_repo }}
+          GH_PAT: ${{ secrets.APIFIX_GH_TOKEN }}
+        run: git clone "https://x-access-token:${GH_PAT}@github.com/${TARGET}.git" target
+
+      - name: Scan (no LLM)
+        run: python -m apifix.cli scan target
+
+      - name: Fix (uses LLM)
+        if: ${{ !inputs.scan_only }}
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python -m apifix.cli fix target
+
+      - name: Open PR
+        if: ${{ !inputs.scan_only }}
+        env:
+          TARGET: ${{ inputs.target_repo }}
+          GITHUB_TOKEN: ${{ secrets.APIFIX_GH_TOKEN }}
+        run: python -m apifix.pr_bot "$TARGET" target
