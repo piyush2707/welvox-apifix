@@ -1,0 +1,23 @@
+[
+  {
+    "id": "openai-chat-completion",
+    "sdk": "openai",
+    "old_call": "openai.ChatCompletion.create",
+    "new_call": "client.chat.completions.create",
+    "notes": "openai>=1.0 removed module-level resource classes. Create `client = OpenAI()` (from openai import OpenAI) and call client.chat.completions.create. Responses are objects: use response.choices[0].message.content instead of dict indexing."
+  },
+  {
+    "id": "openai-completion",
+    "sdk": "openai",
+    "old_call": "openai.Completion.create",
+    "new_call": "client.completions.create",
+    "notes": "Use `client = OpenAI()`. Response is an object: response.choices[0].text."
+  },
+  {
+    "id": "openai-embedding",
+    "sdk": "openai",
+    "old_call": "openai.Embedding.create",
+    "new_call": "client.embeddings.create",
+    "notes": "Use `client = OpenAI()`. Response is an object: response.data[0].embedding."
+  }
+]
