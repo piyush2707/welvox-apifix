@@ -5,6 +5,7 @@ import time
 from collections import defaultdict
 from pathlib import Path
 
+from .patcher import make_diff, patch_source
 from .scanner import load_rules, scan_repo
 from .validator import check_patch, run_tests
 
@@ -25,7 +26,7 @@ def main():
     if a.cmd == "scan" or not findings:
         return
 
-    from .fixer import fix_file
+    from .fixer import fix_block
 
     rule_by_id = {r["id"]: r for r in rules}
     per_file = defaultdict(list)
@@ -35,13 +36,15 @@ def main():
     log = []
     for file, fs in per_file.items():
         src = Path(file).read_text()
-        new = src
-        for rid in sorted({f.rule_id for f in fs}):
-            new = fix_file(new, file, rule_by_id[rid])
-        ok, why = check_patch(new, file, rules)
+        try:
+            new = patch_source(src, fs, rule_by_id, fix_block)
+            ok, why = check_patch(new, file, rules)
+        except Exception as e:
+            new, ok, why = src, False, f"error: {e}"
         log.append({"file": file, "ok": ok, "reason": why, "time": time.time()})
         print(f"{file}: {'PATCHED' if ok else 'REJECTED'} ({why})")
         if ok:
+            print(make_diff(src, new, file))
             Path(file).write_text(new)
 
     if a.tests:
