@@ -19,5 +19,40 @@
     "old_call": "openai.Embedding.create",
     "new_call": "client.embeddings.create",
     "notes": "Use `client = OpenAI()`. Response is an object: response.data[0].embedding."
+  },
+  {
+    "id": "openai-image",
+    "sdk": "openai",
+    "old_call": "openai.Image.create",
+    "new_call": "client.images.generate",
+    "notes": "Use `client = OpenAI()`. Response is an object: response.data[0].url."
+  },
+  {
+    "id": "openai-moderation",
+    "sdk": "openai",
+    "old_call": "openai.Moderation.create",
+    "new_call": "client.moderations.create",
+    "notes": "Use `client = OpenAI()`. Response is an object: response.results[0]."
+  },
+  {
+    "id": "openai-audio-transcribe",
+    "sdk": "openai",
+    "old_call": "openai.Audio.transcribe",
+    "new_call": "client.audio.transcriptions.create",
+    "notes": "Use `client = OpenAI()`. Pass an opened file as file=. Response is an object: response.text."
+  },
+  {
+    "id": "openai-audio-translate",
+    "sdk": "openai",
+    "old_call": "openai.Audio.translate",
+    "new_call": "client.audio.translations.create",
+    "notes": "Use `client = OpenAI()`. Pass an opened file as file=. Response is an object: response.text."
+  },
+  {
+    "id": "openai-fine-tuning-job",
+    "sdk": "openai",
+    "old_call": "openai.FineTuningJob.create",
+    "new_call": "client.fine_tuning.jobs.create",
+    "notes": "Use `client = OpenAI()`. Response is an object with attributes such as response.id."
   }
 ]
